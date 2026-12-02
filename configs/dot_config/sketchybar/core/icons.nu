@@ -482,6 +482,10 @@ def widget_icon [
     focus_reduce => "󱏬"
     warning => ""
     software_update => "󰚰"
+    network_wifi_on => "󰖩"
+    network_wifi_off => "󰖪"
+    network_wired => "󰈀"
+    network_hotspot => "󰌹"
     _ => ""
   }
 }

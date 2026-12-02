@@ -18,6 +18,7 @@ const theme = {
     green: "0xFF{{ .colors.syntax.string }}"
     magenta: "0xFF{{ .colors.palette.pink }}"
     cyan: "0xFF{{ .colors.palette.cyan }}"
+    lilac: "0xFF{{ .colors.palette.lilac }}"
     orange: "0xFF{{ .colors.syntax.number }}"
     tangerine: "0xFF{{ .colors.palette.red_soft }}"
     purple: "0xFF{{ .colors.syntax.keyword }}"
@@ -123,6 +124,15 @@ export const skenv = {
       format: "%-m/%d %-l:%M" # reference with `format date -l`
       color: $"($theme.colors.yellow)"
       update_freq: 1
+      side: right
+    }
+    network: {
+      enable: true
+      name: network
+      color: $"($theme.colors.lilac)"
+      color_off: $"($theme.colors.gray_bright)"
+      icon_font: $"($fonts.icon.family):($fonts.icon.style):($fonts.icon.size + 4)"
+      update_freq: 15
       side: right
     }
     volume: {

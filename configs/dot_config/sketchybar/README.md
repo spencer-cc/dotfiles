@@ -239,6 +239,7 @@ if $feature {
 | `volume`            | `right_pad` - right padding value                                      |
 | `docker`            | `high_update_freq`, `low_update_freq` - dynamic update speeds          |
 | `tailscale`         | `high_update_freq`, `low_update_freq` - dynamic update speeds          |
+| `network`           | `color_off` - color for the disconnected state                         |
 | `weather`           | `location`, `temp_unit`, `stale_threshold`                             |
 
 ### Side Ordering
@@ -246,7 +247,7 @@ if $feature {
 Widgets are ordered "out to in" on each side, as defined in `config.nu`:
 
 - **Left side** (outer to inner): `apple`, `aero_mode`, `aerospace`, `focused_app`, `docker`, `restart_notifier`
-- **Right side** (outer to inner): `clock`, `volume`, `battery`, `mail`, `dexcom`, `weather`, `docker`, `tailscale`
+- **Right side** (outer to inner): `clock`, `network`, `volume`, `battery`, `mail`, `dexcom`, `weather`, `docker`, `tailscale`
 
 ## Adding a New Widget
 
@@ -365,6 +366,7 @@ const theme = {
     black_75:    "0xBF171723"
     gray:        "0xFF6c7086"
     gray_bright: "0xFF9399b2"
+    lilac:       "0xFFa29ffb"
   }
 }
 ```
