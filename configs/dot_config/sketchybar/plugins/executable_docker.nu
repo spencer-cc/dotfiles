@@ -30,6 +30,9 @@ def main [
       drawing=on
       label=($status.ContainersRunning)
       update_freq=($high_update_freq)
+      --set
+      $"spacer.($name)"
+      drawing=on
     ]
   } else {
     sketchybar ...[
@@ -37,6 +40,9 @@ def main [
       $name
       drawing=off
       update_freq=($low_update_freq)
+      --set
+      $"spacer.($name)"
+      drawing=off
     ]
   }
 }

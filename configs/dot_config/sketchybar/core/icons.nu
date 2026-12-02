@@ -80,6 +80,7 @@ def app_icon [
     "CleanMyMac X" => ":desktop:"
     "DEVONthink 3" => ":devonthink3:"
     Dexcom => ":dexcom:"
+    Tailscale => ":tailscale:"
     Dia => ":dia:"
     Discord => ":discord:"
     "Discord Canary" => ":discord:"

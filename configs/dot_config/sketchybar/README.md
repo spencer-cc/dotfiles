@@ -14,6 +14,7 @@ A modular, Nushell-based sketchybar configuration with automatic bracket wrappin
   - JetBrainsMono Nerd Font Mono
 - Optional:
   - Docker Desktop
+  - Tailscale (icon shown when connected; uses the `tailscale` CLI for status)
   - Ghostty terminal
   - tty-clock
 
@@ -29,7 +30,7 @@ Use `just test-auto` to run with a time-out and receive errors/logs.
 
 ## Directory Structure
 
-```
+```text
 .config/sketchybar/
 ├── sketchybarrc       # Entry point - loads config, defaults, and widgets
 ├── config.nu          # Central configuration (theme, fonts, widget definitions)
@@ -47,7 +48,7 @@ Use `just test-auto` to run with a time-out and receive errors/logs.
 
 ### Entry Point Flow
 
-```
+```text
 sketchybarrc
     ├── use config.nu *         # Loads theme, fonts, widget definitions
     ├── use core/loader.nu *    # Loads load_widgets function
@@ -96,7 +97,7 @@ This pattern ensures all plugins receive the same base arguments for consistency
 
 ### Configuration Flow
 
-```
+```text
 config.nu (skenv.widgets)
        ↓
    $env variables
@@ -237,6 +238,7 @@ if $feature {
 | `notifiers_updates` | `updates_update_freq` - seconds between `softwareupdate -l` checks     |
 | `volume`            | `right_pad` - right padding value                                      |
 | `docker`            | `high_update_freq`, `low_update_freq` - dynamic update speeds          |
+| `tailscale`         | `high_update_freq`, `low_update_freq` - dynamic update speeds          |
 | `weather`           | `location`, `temp_unit`, `stale_threshold`                             |
 
 ### Side Ordering
@@ -244,7 +246,7 @@ if $feature {
 Widgets are ordered "out to in" on each side, as defined in `config.nu`:
 
 - **Left side** (outer to inner): `apple`, `aero_mode`, `aerospace`, `focused_app`, `docker`, `restart_notifier`
-- **Right side** (outer to inner): `clock`, `volume`, `battery`, `mail`, `ai-usage`, `weather`
+- **Right side** (outer to inner): `clock`, `volume`, `battery`, `mail`, `dexcom`, `weather`, `docker`, `tailscale`
 
 ## Adding a New Widget
 
@@ -331,7 +333,7 @@ Colors use hex format with alpha channel: `0xAARRGGBB`
 
 Transparency codes:
 
-```
+```text
 100%: 0xFF
  75%: 0xBF
  50%: 0x80
@@ -361,6 +363,8 @@ const theme = {
     purple:      "0xFF8b6baf"
     black:       "0xFF171723"
     black_75:    "0xBF171723"
+    gray:        "0xFF6c7086"
+    gray_bright: "0xFF9399b2"
   }
 }
 ```

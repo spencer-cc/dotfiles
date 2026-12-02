@@ -23,6 +23,8 @@ const theme = {
     purple: "0xFF{{ .colors.syntax.keyword }}"
     black: "0xFF{{ .colors.ui.bg }}"
     black_75: "0xBF{{ .colors.ui.bg }}"
+    gray: "0xFF{{ .colors.ui.border_muted }}"
+    gray_bright: "0xFF{{ .colors.ui.fg_faint }}"
   }
 }
 
@@ -176,6 +178,15 @@ export const skenv = {
       name: docker
       color: $"($theme.colors.blue)"
       icon_font: $"($fonts.icon.family):($fonts.icon.style):($fonts.icon.size + 4)"
+      high_update_freq: 5
+      low_update_freq: 60
+      side: right
+    }
+    tailscale: {
+      enable: true
+      name: tailscale
+      color: $"($theme.colors.gray_bright)"
+      icon_font: $"($fonts.ske_app.family):($fonts.ske_app.style):($fonts.ske_app.size)"
       high_update_freq: 5
       low_update_freq: 60
       side: right
