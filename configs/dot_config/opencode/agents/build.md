@@ -1,5 +1,6 @@
 ---
 description: Full development agent with all tools enabled. Handles implementation, editing, and system commands.
+mode: primary
 ---
 
 ## Sub-agents

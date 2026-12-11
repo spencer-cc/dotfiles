@@ -1,5 +1,6 @@
 ---
 description: Planning and analysis agent. Read-only by default — analyzes code, suggests changes, creates plans without modifying the codebase.
+mode: primary
 ---
 
 ## Sub-agents
