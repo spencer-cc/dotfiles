@@ -15,16 +15,16 @@ local extension_mappings = {
 vim.filetype.add({
   pattern = {
     -- strip a trailing '.tmpl'
-    [".*/(.+)%.tmpl$"] = function(path, bufnr)
+    [".*/(.+)%.tmpl"] = function(path, bufnr)
       local stripped = path:match("(.+)%.tmpl$")
       return vim.filetype.match({ filename = stripped, buf = bufnr })
     end,
     -- map '.foo' files (e.g. .zshrc → zsh)
-    [".*/%.([%w_-]+)$"] = function(_, _, name)
+    [".*/%.([%w_-]+)"] = function(_, _, name)
       return dot_mappings[name] or name
     end,
     -- map chezmoi source names with attribute prefixes
-    [".*/[a-z_]*dot_([%w_-]+)$"] = function(_, _, name)
+    [".*/[a-z_]*dot_([%w_-]+)"] = function(_, _, name)
       return dot_mappings[name] or name
     end,
   },
