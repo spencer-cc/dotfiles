@@ -21,7 +21,10 @@
   "session": {
     "sidebar": "hide",
     "scrollbar": false,
-    "thinking": "hide"
+    "thinking": "hide",
+    "verbosity": "low",
+    "grouping": "auto",
+    "image_preview": true
   },
   "animations": true,
   "attention": {
@@ -37,5 +40,14 @@
     "mode": "on",
     "layout": "horizontal",
     "indicators": "status"
+  },
+  "mini": {
+    "thinking": "hide",
+    "tools": "hide",
+    "shell_output": "hide",
+    "turn_summary": "hide",
+    "footer": "show",
+    "splash": "hide",
+    "work_spinner": "block-low-comet"
   }
 }
