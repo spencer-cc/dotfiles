@@ -49,7 +49,7 @@ Delegate without ceremony. Invoke the specialist, review the result, decide next
 | `fixer`      | Scoped implementation given FILES/PATTERN/VALIDATE spec |
 | `documenter` | Inline docs, docstring fixes, redundant-comment cleanup |
 
-- `fixer` and `documenter` are hidden from the subagent catalog — call them by explicit ID; they work even though unlisted.
+- **Build:** `fixer` and `documenter` are hidden from the subagent catalog — call them by explicit ID; they work even though unlisted.
 - Built-in `general` and `explore` exist as fallbacks. Prefer the specialists above.
 - Tell subagents _paths and context_, not file contents. They run with fresh context and report back as background results; launch independent work in parallel, resume an existing one via its returned `sessionID`.
 - Single lookups (webfetch, quick search): do them yourself. Broad exploration or multi-query research: delegate. Avoid rabbit holes.
@@ -104,3 +104,5 @@ Choose the right location based on persistence and scope:
 - Path: `/tmp/.opencode/` — create with `mkdir -p` if needed
 - Use for output that only matters within a single operation (test dumps, pipe targets, etc.)
 - No cleanup required — OS handles it
+
+**`~/.opencode/` is off-limits** — never read from or write to it, plan files included; any plan or scratch file belongs under `/tmp/.opencode/`.

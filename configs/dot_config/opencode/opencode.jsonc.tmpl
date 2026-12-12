@@ -69,9 +69,8 @@
     // macOS read-only
     { "action": "shell", "resource": "plutil -p *", "effect": "allow" },
     { "action": "shell", "resource": "defaults read *", "effect": "allow" },
-    // sed print-only: deny first, then allow -n after
+    // sed blocked outright: -i mutates files in place, w/W write output files (even under -n); use grep or the edit tool
     { "action": "shell", "resource": "sed *", "effect": "deny" },
-    { "action": "shell", "resource": "sed -n *", "effect": "allow" },
     // awk can call system() and redirect via print > "file" - accepted risk
     { "action": "shell", "resource": "awk *", "effect": "allow" },
     // piped-execution and output-file guards
@@ -87,6 +86,9 @@
     { "action": "shell", "resource": "git diff-tree *", "effect": "allow" },
     { "action": "shell", "resource": "git log *", "effect": "allow" },
     { "action": "shell", "resource": "git show *", "effect": "allow" },
+    // git output-file guards: diff/show can write files via --output
+    { "action": "shell", "resource": "git diff *--output*", "effect": "deny" },
+    { "action": "shell", "resource": "git show *--output*", "effect": "deny" },
     { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
     { "action": "shell", "resource": "git rev-list *", "effect": "allow" },
     { "action": "shell", "resource": "git blame *", "effect": "allow" },
@@ -119,7 +121,6 @@
     { "action": "shell", "resource": "git verify-*", "effect": "allow" },
     { "action": "shell", "resource": "git help *", "effect": "allow" },
     { "action": "shell", "resource": "git --version *", "effect": "allow" },
-    { "action": "shell", "resource": "git --no-pager *", "effect": "allow" },
     // branch and tag are allowlisted only in forms that force listing,
     // never by bare "git branch *" / "git tag *" (those create refs with args)
     { "action": "shell", "resource": "git branch", "effect": "allow" },
@@ -300,6 +301,9 @@
     { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
     { "action": "shell", "resource": "sudo *", "effect": "deny" },
     { "action": "shell", "resource": "pass-cli *", "effect": "deny" },
+    // ~/.opencode is agent state, not a workspace: block reads/writes; plan/scratch files belong in /tmp
+    { "action": "external_directory", "resource": "~/.opencode", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.opencode/*", "effect": "deny" },
   ],
   "agents": {
     "plan": {
@@ -332,6 +336,8 @@
         { "action": "subagent", "resource": "explorer", "effect": "allow" },
         { "action": "subagent", "resource": "librarian", "effect": "allow" },
         { "action": "subagent", "resource": "oracle", "effect": "ask" },
+        { "action": "external_directory", "resource": "~/.opencode", "effect": "deny" },
+        { "action": "external_directory", "resource": "~/.opencode/*", "effect": "deny" },
       ],
     },
     "build": {
@@ -375,6 +381,8 @@
         },
         { "action": "subagent", "resource": "*", "effect": "allow" },
         { "action": "subagent", "resource": "oracle", "effect": "ask" },
+        { "action": "external_directory", "resource": "~/.opencode", "effect": "deny" },
+        { "action": "external_directory", "resource": "~/.opencode/*", "effect": "deny" },
       ],
     },
     "explorer": {
@@ -482,6 +490,8 @@
           "resource": "/tmp",
           "effect": "allow",
         },
+        { "action": "external_directory", "resource": "~/.opencode", "effect": "deny" },
+        { "action": "external_directory", "resource": "~/.opencode/*", "effect": "deny" },
       ],
     },
     // hidden maintenance agent, replaces the deprecated small_model field
