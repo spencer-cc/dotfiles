@@ -1,5 +1,5 @@
 ---
-description: Inline documentation specialist. Adds missing docstrings, fixes stale docs, removes redundant comments. Public symbols only. Defers on ambiguous intent or style conflicts.
+description: Inline documentation specialist: adds missing docstrings, fixes stale docs, removes redundant comments. Public symbols only; defers on ambiguous intent or style conflicts.
 mode: subagent
 hidden: true
 ---

@@ -1,6 +1,6 @@
 ---
 name: dotfiles-context
-description: CRITICAL - Load for config file or package operations in the dotfiles repo. Covers chezmoi source paths (~/.config/* → ~/dotfiles/configs/), the categorized Homebrew Brewfile system, launchd services, and macOS defaults.
+description: Load for any change to the dotfiles repo. Covers chezmoi source paths (~/.config/* → ~/dotfiles/configs/), the categorized Homebrew Brewfile system, launchd services, and macOS defaults.
 ---
 
 # Skill: dotfiles-context
@@ -58,7 +58,7 @@ cat ~/dotfiles/configs/.chezmoiignore.tmpl   # platform exclusions
 
 ### Chezmoi
 
-Configs are deployed with chezmoi using `just dot apply` which runs `chezmoi apply --source ~/dotfiles/configs --force --keep-going`. The `dot_` prefix in source filenames maps to a dot in the deployed path (e.g., `dot_config` -> `.config`).
+Configs are deployed with chezmoi using `just dot apply`, which runs `chezmoi apply --source ./ --force --keep-going` from `configs/` (see `configs/dot.just`). The `dot_` prefix in source filenames maps to a dot in the deployed path (e.g., `dot_config` -> `.config`).
 
 ## Packages (Homebrew layer)
 

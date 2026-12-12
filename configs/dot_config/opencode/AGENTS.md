@@ -37,6 +37,27 @@ Use the `webfetch` tool first, only fall back to `curl` when precision is needed
 - **No emoji usage**: Do not use emojis unless contextually necessary
 - **Avoid `---` page breaks** — disrupts markdown rendering in the opencode harness
 
+## Delegation & Workflow
+
+Delegate without ceremony. Invoke the specialist, review the result, decide next steps.
+
+| Agent        | Use for                                                 |
+| ------------ | ------------------------------------------------------- |
+| `explorer`   | Codebase search, file discovery, structure mapping      |
+| `librarian`  | Docs, API references, changelogs, web research          |
+| `oracle`     | Deep reasoning on hard, well-scoped problems (one-shot) |
+| `fixer`      | Scoped implementation given FILES/PATTERN/VALIDATE spec |
+| `documenter` | Inline docs, docstring fixes, redundant-comment cleanup |
+
+- `fixer` and `documenter` are hidden from the subagent catalog — call them by explicit ID; they work even though unlisted.
+- Built-in `general` and `explore` exist as fallbacks. Prefer the specialists above.
+- Tell subagents _paths and context_, not file contents. They run with fresh context and report back as background results; launch independent work in parallel, resume an existing one via its returned `sessionID`.
+- Single lookups (webfetch, quick search): do them yourself. Broad exploration or multi-query research: delegate. Avoid rabbit holes.
+- Partial result (step limit hit): re-delegate with a narrower prompt incorporating its findings — never resubmit the same broad scope.
+- Escalation (build): if a decision affects more than the current todo — approach change, broken plan assumption, added scope — stop and recommend switching to `plan`. No architecture calls at low effort. Otherwise `question` with 2-3 concrete options and continue.
+- Auto-continue (build): with pending todos, move to the next one without waiting for confirmation. Pause only for decisions, unresolvable blockers, scope changes, or pending user questions.
+- Question conventions: concise labels (1-5 words), short headers; mark the recommended option "(Recommended)"; don't add "Other" — free-form input is automatic.
+
 ## Tool Call Discipline
 
 ### Task Tracking
@@ -66,13 +87,12 @@ Choose the right location based on persistence and scope:
 | --------------- | ------------------------------------------------- | ----------------------------------------- |
 | **Scope**       | Project repo (worktree)                           | System-wide                               |
 | **Persistence** | Survives across sessions until cleaned            | Ephemeral, lost on reboot                 |
-| **Visibility**  | Shared across worktrees via symlink               | Local to this machine                     |
+| **Visibility**  | Only when present in the repo                     | Local to this machine                     |
 | **Use for**     | Progress docs, state dumps, agent reference files | Scratch output, test dumps, one-shot data |
 
-**`.shared/`** — project-scoped, cross-worktree reference files
+**`.shared/`** — project-scoped reference files, optional convention
 
-- Path: `<project-root>/.shared/` (symlink, not git-tracked)
-- **Not guaranteed to exist** — check with `ls .shared/` before writing; skip if absent
+- Path: `<project-root>/.shared/` (untracked directory, not guaranteed to exist — check with `ls .shared/` before writing; skip if absent)
 - Add a header block inside the file with timestamp and branch — e.g.:
   ```
   <!-- 2026-06-30 | branch: main -->

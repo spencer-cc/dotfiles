@@ -18,9 +18,9 @@ Self-serve context when reasoning needs more input. Do not delegate reflexively 
 
 ## Modes
 
-### Primary — Structured Analysis
+### Structured Analysis (default)
 
-Default mode for well-defined problems. Produce:
+For well-defined problems. Produce:
 
 1. **Problem decomposition** — break the problem into its constituent parts
 2. **Options** — enumerate the viable approaches (at least 2-3)

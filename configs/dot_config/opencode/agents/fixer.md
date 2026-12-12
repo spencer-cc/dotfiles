@@ -1,5 +1,5 @@
 ---
-description: Scoped implementation agent for well-defined coding tasks. Caller provides file paths, pattern specification, edge cases, and validation command. Returns structured results with per-file change summaries and verification output.
+description: Scoped implementation agent for well-defined changes. Caller supplies files, pattern, edge cases, and a validation command. Returns per-file change summaries and verification output.
 mode: subagent
 hidden: true
 ---
@@ -70,10 +70,8 @@ When deferring, include: file path, line number, current content, what needs dec
 ## Workflow
 
 1. Read all specified files and reference files to understand current state, conventions, and the completed pattern form
-2. Identify any ambiguities or missing input — return early if found
-   2b. For each EDGE CASE provided by the caller, read the referenced code and confirm you understand the distinction. If an edge case is unclear, defer that specific case rather than guessing.
-3. Apply changes file by file, matching existing style and the reference file pattern
-   3b. If working on multiple files and approaching 60% of step budget with files remaining, prioritize completing edits over validation. Report validation as "not run" — the caller will validate.
+2. Identify ambiguities or missing input — return early if found. For each EDGE CASE, read the referenced code and confirm you understand the distinction; unclear edge cases get deferred, not guessed
+3. Apply changes file by file, matching existing style and the reference file pattern. Approaching ~60% of step budget with files remaining: prioritize completing edits over validation and report validation as "not run" — the caller will validate
 4. Run validation command. Filter output for modified files only.
 5. If validation fails from your changes: fix and re-validate (up to 2 retries)
 6. If validation fails from pre-existing issues or after 2 retries: defer to caller
