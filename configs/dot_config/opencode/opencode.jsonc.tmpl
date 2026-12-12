@@ -195,6 +195,10 @@
         "baseURL": "https://api.synthetic.new/openai/v1",
       },
       "models": {
+        // Models are billed via the Synthetic flat-rate subscription, not per-token.
+        // Keep all cost rates at 0: the TUI prompt footer hides the $ cost display
+        // when session cost computes to 0, and non-zero rates would reintroduce it.
+        // Do not "fix" these to real prices.
         "hf:zai-org/GLM-5.3-Flash": {
           "name": "GLM 5.3 Flash",
           "capabilities": {
@@ -207,10 +211,10 @@
             "output": 65536,
           },
           "cost": {
-            "input": 0.15,
-            "output": 0.5,
+            "input": 0,
+            "output": 0,
             "cache": {
-              "read": 0.04,
+              "read": 0,
               "write": 0,
             },
           },
@@ -235,10 +239,10 @@
             "output": 65536,
           },
           "cost": {
-            "input": 2,
-            "output": 10,
+            "input": 0,
+            "output": 0,
             "cache": {
-              "read": 0.2,
+              "read": 0,
               "write": 0,
             },
           },
@@ -260,10 +264,10 @@
             "output": 65536,
           },
           "cost": {
-            "input": 1.4,
-            "output": 4.4,
+            "input": 0,
+            "output": 0,
             "cache": {
-              "read": 0.26,
+              "read": 0,
               "write": 0,
             },
           },

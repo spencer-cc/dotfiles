@@ -30,7 +30,8 @@
     "sound": false
   },
   "prompt": {
-    "image_preview": true
+    "image_preview": true,
+    "hints": false
   },
   "tabs": {
     "mode": "on",

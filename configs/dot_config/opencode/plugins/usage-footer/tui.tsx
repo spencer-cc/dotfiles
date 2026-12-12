@@ -1,7 +1,8 @@
-// Usage footer: synthetic.new weekly plan quota in the TUI footer status
-// slots:  ▕███████▊░░ 78%
-// Bar: filled █ cells + eighth-block boundary glyph + ░ track. Color tracks
-// remaining quota: green >=60, yellow 30-60, red <30.
+// Usage footer: synthetic.new weekly plan quota in the TUI prompt footer
+// status slot:  ▊▊▊▊▊▊▊▊ 78%
+// Bar: 5 filled █ cells + eighth-block boundary glyph + ░ track. Color tracks
+// remaining quota: green >=60, yellow 30-60, red <30. Integer percent label
+// keeps the footer contribution narrow (~12 cols) so slim windows don't wrap.
 // Refresh: session events (30s throttle) + 5min fallback.
 // API key: OpenCode auth store (same file the nushell module reads).
 //
@@ -12,7 +13,7 @@ import { createSignal } from "solid-js";
 
 const AUTH_FILE = `${process.env.XDG_DATA_HOME ?? `${process.env.HOME}/.local/share`}/opencode/auth.json`;
 const QUOTAS_URL = "https://api.synthetic.new/v2/quotas";
-const BAR_CELLS = 10;
+const BAR_CELLS = 8;
 const PARTIAL = ["▏", "▎", "▍", "▌", "▋", "▊", "▉"];
 // Color bands (percent remaining): red < ERROR_THRESHOLD, yellow < WARN_THRESHOLD.
 const WARN_THRESHOLD = 60;
@@ -91,8 +92,7 @@ function barSegments(
   };
 }
 
-const formatPercent = (pct: number): string =>
-  pct.toFixed(1).replace(/\.0$/, "");
+const formatPercent = (pct: number): string => String(Math.round(pct));
 
 const StatusText = (props: { text: string; fg?: any }) => (
   <text fg={props.fg}>{props.text}</text>
@@ -146,10 +146,7 @@ export default Plugin.define({
       );
     };
 
-    const slots = [
-      context.ui.slot({ append: "prompt.footer.status", render }),
-      context.ui.slot({ append: "home.footer.status", render }),
-    ];
+    const slots = [context.ui.slot({ append: "prompt.footer.status", render })];
 
     let lastFetch = 0;
     const throttled = () => {
