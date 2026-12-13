@@ -6,10 +6,10 @@ return {
   "lewis6991/gitsigns.nvim",
   event = "BufReadPost",
   opts = {
-    on_attach = function(buffer)
+    on_attach = function(bufnr)
       local gs = package.loaded.gitsigns
       local function map(mode, l, r, desc)
-        vim.keymap.set(mode, l, r, { buffer = buffer, desc = desc, silent = true })
+        vim.keymap.set(mode, l, r, { buf = bufnr, desc = desc, silent = true })
       end
 
       -- hunk navigation

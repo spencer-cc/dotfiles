@@ -105,7 +105,7 @@ local languages = {
         java = {
           format = {
             settings = {
-              url = vim.uri_from_fname(vim.fn.expand("~/.config/nvim/formatting/eclipse-java-style.xml")),
+              url = vim.uri.from_fname(vim.fn.expand("~/.config/nvim/formatting/eclipse-java-style.xml")),
               profile = "Custom",
             },
           },
@@ -119,7 +119,7 @@ local languages = {
           java = {
             format = {
               settings = {
-                url = vim.uri_from_fname(vim.fn.expand("~/.config/nvim/formatting/eclipse-java-style.xml")),
+                url = vim.uri.from_fname(vim.fn.expand("~/.config/nvim/formatting/eclipse-java-style.xml")),
                 profile = "Custom",
               },
             },

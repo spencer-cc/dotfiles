@@ -106,8 +106,8 @@ end, "LSP Actions")
 
 ---- Disabled Keymaps ----
 
-vim.keymap.set("n", "Q", "<Nop>") -- ex mode
-vim.keymap.set("n", "gQ", "<Nop>")
+-- Q/gQ/zq/<C-l> are native multicursor keys in Neovim 0.13 (|multicursor|);
+-- deliberately not remapped
 vim.keymap.set("n", "q:", "<Nop>") -- command window
 vim.keymap.set("n", "q/", "<Nop>")
 vim.keymap.set("n", "q?", "<Nop>")

@@ -15,7 +15,7 @@ end
 ---@param bufnr number Buffer number for buffer-local mapping
 ---@param desc string Description for which-key
 function M.lsp_map(lhs, rhs, bufnr, desc)
-  vim.keymap.set("n", lhs, rhs, { silent = true, buffer = bufnr, desc = desc })
+  vim.keymap.set("n", lhs, rhs, { silent = true, buf = bufnr, desc = desc })
 end
 
 ---@param global_key string Leader key
