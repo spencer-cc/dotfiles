@@ -2,7 +2,8 @@
 ---
 --- Consumes the per-language toolchain table defined in
 --- lua/plugins/lang-system.lua and wires Mason, treesitter, LSP, conform
---- (formatters), and nvim-lint (linters). Also provides :LanguageInstall.
+--- (formatters), and nvim-lint (linters). Also provides :LanguageInstall and
+--- the install-on-first-encounter prompt.
 
 local M = {
   languages = {},
@@ -14,22 +15,33 @@ function M.setup(opts)
   if vim.g.autoformat_enabled == nil then
     vim.g.autoformat_enabled = true
   end
+  M.setup_trigger()
 end
 
----- Install command -----------------------------------------------------------
+---- Tool resolution -------------------------------------------------------------
 
---- Mason package name for a tool: explicit override, false (not Mason-managed),
---- or the tool name with underscores converted to dashes.
---- @param kind string "lsp" | "formatter" | "linter"
---- @param name string Tool name (lspconfig server or executable name)
---- @param lang table Language definition
---- @return string|boolean Mason package name, or false when not Mason-managed
-local function mason_name(kind, name, lang)
-  local override = lang.mason and lang.mason[kind]
-  if override ~= nil then
-    return override
+--- Mason package name for a tool. The table only stores ownership booleans
+--- (`mason = { kind = false }` = managed outside Mason); LSP names resolve
+--- through mason-lspconfig's registry-derived mapping, and formatter/linter
+--- names equal their Mason package names for every table entry.
+---@param kind string "lsp" | "formatter" | "linter"
+---@param name string lspconfig server or executable name
+---@param lang table Language definition
+---@return string|boolean Mason package name, or false when managed outside Mason
+function M.mason_pkg(kind, name, lang)
+  if (lang.mason or {})[kind] == false then
+    return false
   end
-  return name:gsub("_", "-")
+  if kind == "lsp" then
+    local ok, mappings = pcall(require, "mason-lspconfig.mappings")
+    if ok then
+      local ok_map, map = pcall(mappings.get_mason_map)
+      if ok_map then
+        return map.lspconfig_to_package[name] or name
+      end
+    end
+  end
+  return name
 end
 
 local function mason_install(pkg_name)
@@ -51,7 +63,10 @@ local function is_treesitter_installed(parser_name)
   return ok
 end
 
-local function get_parsers(lang)
+--- Parsers declared by a language (empty for parser-less entries).
+---@param lang table
+---@return string[]
+function M.get_parsers(lang)
   if not lang.treesitter then
     return {}
   end
@@ -59,6 +74,90 @@ local function get_parsers(lang)
     return lang.treesitter
   end
   return { lang.treesitter }
+end
+
+--- LSP servers declared by a language (single name or list).
+---@param lang table
+---@return string[]
+function M.get_lsps(lang)
+  if not lang.lsp then
+    return {}
+  end
+  if type(lang.lsp) == "table" then
+    return lang.lsp
+  end
+  return { lang.lsp }
+end
+
+--- Binary an LSP server would launch, from its resolved config
+--- (pcall: the config may be undefined).
+---@param server string
+---@return string?
+local function lsp_binary(server)
+  local ok, cfg = pcall(function()
+    return vim.lsp.config[server]
+  end)
+  local cmd = ok and type(cfg) == "table" and cfg.cmd
+  if type(cmd) == "table" and type(cmd[1]) == "string" then
+    return cmd[1]
+  end
+  return nil
+end
+
+--- Functional availability of a tool binary — works identically for Mason,
+--- brew, nix, and cargo installs. Formatters go through conform (which knows
+--- the real command); everything else by executable lookup.
+---@param kind string "formatter" | "linter"
+---@param name string
+---@return boolean
+local function tool_available(kind, name)
+  if kind == "formatter" then
+    local ok, conform = pcall(require, "conform")
+    if ok then
+      local ok_info, info = pcall(conform.get_formatter_info, name)
+      if ok_info and type(info) == "table" then
+        return info.available == true
+      end
+    end
+  end
+  return vim.fn.executable(name) == 1
+end
+
+--- Declared tools of a language that are not currently usable. Parser names
+--- are prefixed with "treesitter:".
+---@param name string Language key in M.languages
+---@return string[]
+function M.missing_tools(name)
+  local lang = M.languages[name]
+  if not lang then
+    return {}
+  end
+
+  local missing = {}
+
+  for _, parser in ipairs(M.get_parsers(lang)) do
+    if not is_treesitter_installed(parser) then
+      missing[#missing + 1] = "treesitter:" .. parser
+    end
+  end
+
+  if lang.lsp and lang.lsp_enable ~= false then
+    for _, server in ipairs(M.get_lsps(lang)) do
+      local bin = lsp_binary(server)
+      if bin and vim.fn.executable(bin) == 0 then
+        missing[#missing + 1] = server
+      end
+    end
+  end
+
+  if lang.formatter and lang.formatter_enable ~= false and not tool_available("formatter", lang.formatter) then
+    missing[#missing + 1] = lang.formatter
+  end
+  if lang.linter and lang.linter_enable ~= false and vim.fn.executable(lang.linter) == 0 then
+    missing[#missing + 1] = lang.linter
+  end
+
+  return missing
 end
 
 --- Mason-install a language's tools (skipping non-Mason and disabled ones)
@@ -74,16 +173,18 @@ function M.install(name)
   local installed = {}
 
   for _, kind in ipairs({ "lsp", "formatter", "linter" }) do
-    local tool = lang[kind]
-    if tool and lang[kind .. "_enable"] ~= false then
-      local pkg = mason_name(kind, tool, lang)
-      if pkg ~= false and mason_install(pkg) then
-        installed[#installed + 1] = pkg
+    local tools = kind == "lsp" and M.get_lsps(lang) or { lang[kind] }
+    for _, tool in ipairs(tools) do
+      if tool and lang[kind .. "_enable"] ~= false then
+        local pkg = M.mason_pkg(kind, tool, lang)
+        if pkg ~= false and mason_install(pkg) then
+          installed[#installed + 1] = pkg
+        end
       end
     end
   end
 
-  for _, parser in ipairs(get_parsers(lang)) do
+  for _, parser in ipairs(M.get_parsers(lang)) do
     if not is_treesitter_installed(parser) then
       require("nvim-treesitter").install({ parser })
       installed[#installed + 1] = "treesitter:" .. parser
@@ -174,21 +275,24 @@ function M.setup_lspconfig()
     },
   })
 
+  -- filetype -> external formatter: conform owns formatting there, so the
+  -- LSP's own formatting provider is turned off at attach (precomputed once
+  -- instead of scanning all languages per attach)
+  M._ft_formatter = {}
+  for _, lang in pairs(M.languages) do
+    if lang.formatter and lang.formatter_enable ~= false and lang.filetypes then
+      for _, ft in ipairs(lang.filetypes) do
+        M._ft_formatter[ft] = M._ft_formatter[ft] or lang.formatter
+      end
+    end
+  end
+
   local on_attach = function(client, bufnr)
     local lsp_map = require("helpers.keys").lsp_map
 
-    -- conform owns formatting when the language defines a formatter
-    local ft = vim.bo[bufnr].filetype
-    for _, lang in pairs(M.languages) do
-      if
-        lang.filetypes
-        and vim.tbl_contains(lang.filetypes, ft)
-        and lang.formatter
-        and lang.formatter_enable ~= false
-      then
-        client.server_capabilities.documentFormattingProvider = false
-        client.server_capabilities.documentRangeFormattingProvider = false
-      end
+    if M._ft_formatter[vim.bo[bufnr].filetype] then
+      client.server_capabilities.documentFormattingProvider = false
+      client.server_capabilities.documentRangeFormattingProvider = false
     end
 
     lsp_map("J", vim.diagnostic.open_float, bufnr, "LSP Diagnostics")
@@ -204,35 +308,22 @@ function M.setup_lspconfig()
     capabilities = blink.get_lsp_capabilities(capabilities)
   end
 
-  local tool_names = {} -- formatter/linter names to exclude from auto-enabling
-
   for _, lang in pairs(M.languages) do
     if lang.lsp and lang.lsp_enable ~= false then
-      local config = vim.tbl_deep_extend("force", {
-        on_attach = on_attach,
-        capabilities = capabilities,
-      }, lang.config or {})
-      vim.lsp.config(lang.lsp, config)
-      -- servers managed outside Mason are never seen by mason-lspconfig's
-      -- automatic_enable and must be enabled explicitly
-      if lang.mason and lang.mason.lsp == false then
-        vim.lsp.enable(lang.lsp)
-      end
-    end
-    for _, kind in ipairs({ "formatter", "linter" }) do
-      if lang[kind] then
-        tool_names[#tool_names + 1] = lang[kind]
+      for _, server in ipairs(M.get_lsps(lang)) do
+        local config = vim.tbl_deep_extend("force", {
+          on_attach = on_attach,
+          capabilities = capabilities,
+        }, lang.config or {})
+        vim.lsp.config(server, config)
+        -- Explicit enable for every declared server: binaries installed outside
+        -- Mason (brew, nix, cargo) attach identically; missing binaries are
+        -- skipped gracefully and surfaced by :checkhealth vim.lsp and
+        -- :checkhealth lang-system (and the install-on-encounter prompt).
+        vim.lsp.enable(server)
       end
     end
   end
-
-  -- Exclude formatter/linter tool names from automatic enabling:
-  -- some (e.g. stylua, which ships an --lsp mode) have Mason package specs
-  -- declaring an lspconfig name, and would otherwise attach as LSP servers
-  -- alongside conform.
-  require("mason-lspconfig").setup({
-    automatic_enable = { exclude = tool_names },
-  })
 end
 
 function M.setup_conform()
@@ -252,12 +343,8 @@ function M.setup_conform()
         formatters_by_ft[ft] = list
       end
       if lang.formatter_args then
-        if formatter_opts[lang.formatter] then
-          vim.notify(
-            ("formatter_args for '%s' already set by another language; keeping first definition"):format(lang.formatter),
-            vim.log.levels.WARN
-          )
-        else
+        -- first definition wins; single consumer today (nufmt)
+        if formatter_opts[lang.formatter] == nil then
           formatter_opts[lang.formatter] = { append_args = lang.formatter_args }
         end
       end
@@ -291,11 +378,10 @@ function M.setup_nvimlint()
     lint.linters.rumdl.stream = "stdout"
   end
 
-  -- Pristine args snapshot so repeated setup (:Lazy reload) doesn't
-  -- double-append per-language args onto shared linter definitions.
-  M._linter_args_base = M._linter_args_base or {}
-
   local linters_by_ft = {}
+  -- linter_args extend the stock args; snapshot the pristine list so repeated
+  -- setup (:Lazy reload) doesn't double-append. Single consumer today: sqruff.
+  local args_base = {}
   for _, lang in pairs(M.languages) do
     if lang.linter and lang.linter_enable ~= false then
       for _, ft in ipairs(lang.filetypes or {}) do
@@ -307,10 +393,8 @@ function M.setup_nvimlint()
       end
       if lang.linter_args and lint.linters[lang.linter] then
         local name = lang.linter
-        if M._linter_args_base[name] == nil then
-          M._linter_args_base[name] = lint.linters[name].args and vim.deepcopy(lint.linters[name].args) or {}
-        end
-        lint.linters[name].args = vim.list_extend(vim.deepcopy(M._linter_args_base[name]), lang.linter_args)
+        args_base[name] = args_base[name] or vim.deepcopy(lint.linters[name].args or {})
+        lint.linters[name].args = vim.list_extend(vim.deepcopy(args_base[name]), lang.linter_args)
       end
     end
   end
@@ -322,6 +406,67 @@ function M.setup_nvimlint()
     group = vim.api.nvim_create_augroup("nvim-lint", { clear = true }),
     callback = function()
       lint.try_lint()
+    end,
+  })
+end
+
+---- Install-on-first-encounter --------------------------------------------------
+
+local dismissed = {} -- language name -> true (prompted this session)
+
+local function find_lang_for_ft(ft)
+  for name, lang in pairs(M.languages) do
+    if lang.filetypes and vim.tbl_contains(lang.filetypes, ft) then
+      return name
+    end
+  end
+end
+
+--- Re-run FileType handlers for the buffer once installs complete (Mason and
+--- treesitter installs are async); gives up after ~30s and refires anyway.
+function M.refire_when_installed(name, bufnr, attempts)
+  attempts = attempts or 60
+  vim.defer_fn(function()
+    if not vim.api.nvim_buf_is_valid(bufnr) then
+      return
+    end
+    if attempts <= 0 or #M.missing_tools(name) == 0 then
+      vim.api.nvim_exec_autocmds("FileType", { buffer = bufnr })
+      return
+    end
+    M.refire_when_installed(name, bufnr, attempts - 1)
+  end, 500)
+end
+
+function M.setup_trigger()
+  vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("LangInstallTrigger", { clear = true }),
+    desc = "Prompt to install missing language tools on first encounter",
+    callback = function(args)
+      -- never prompt in headless/scripted sessions or non-file buffers
+      if #vim.api.nvim_list_uis() == 0 or vim.bo[args.buf].buftype ~= "" then
+        return
+      end
+      local name = find_lang_for_ft(args.match)
+      if not name or dismissed[name] then
+        return
+      end
+      local missing = M.missing_tools(name)
+      if #missing == 0 then
+        return
+      end
+      dismissed[name] = true -- one prompt per language per session
+      vim.ui.select({ "Install now", "Not now" }, {
+        prompt = ("%s is missing: %s"):format(name, table.concat(missing, ", ")),
+        format_item = function(item)
+          return item
+        end,
+      }, function(choice)
+        if choice == "Install now" then
+          M.install(name)
+          M.refire_when_installed(name, args.buf)
+        end
+      end)
     end,
   })
 end

@@ -6,13 +6,15 @@
 --- Schema:
 ---   filetypes = { "ft", ... }      -- filetypes where LSP/format/lint attach
 ---   treesitter = "p" | { "p", .. } -- parsers to install and highlight
----   lsp = "server"                 -- lspconfig server name (optional)
+---   lsp = "server" | { "server", ... }  -- lspconfig server name(s); all enabled
 ---   formatter = "executable"       -- conform formatter (optional)
 ---   linter = "executable"          -- nvim-lint linter (optional)
----   mason = { lsp = "pkg" | false, formatter = ..., linter = ... }
----                                  -- Mason package name when it differs from
----                                  -- the tool name (default: "_" -> "-");
----                                  -- false = managed outside Mason (nix, cargo)
+---   mason = { lsp = false, formatter = false, linter = false }
+---                                  -- ownership booleans only: false = managed
+---                                  -- outside Mason (brew, nix, cargo). Mason
+---                                  -- package names for LSPs resolve via
+---                                  -- mason-lspconfig's registry mapping;
+---                                  -- formatter/linter names are identity.
 ---   config = { ... }               -- extra vim.lsp.config for the lsp server
 ---   formatter_args / linter_args   -- extra CLI arguments
 ---   lsp_enable / formatter_enable / linter_enable = false
@@ -51,7 +53,6 @@ local languages = {
     filetypes = { "lua" },
     treesitter = "lua",
     lsp = "lua_ls",
-    mason = { lsp = "lua-language-server" },
     formatter = "stylua",
     config = {
       settings = {
@@ -77,6 +78,8 @@ local languages = {
     filetypes = { "python", "py" },
     treesitter = "python",
     lsp = "basedpyright",
+    formatter = "ruff_format",
+    linter = "ruff",
   },
 
   html = {
@@ -88,7 +91,6 @@ local languages = {
     filetypes = { "typescript", "typescriptreact", "javascript", "javascriptreact", "tsx", "jsx" },
     treesitter = { "typescript", "tsx", "javascript", "jsdoc" },
     lsp = "ts_ls",
-    mason = { lsp = "typescript-language-server" },
     formatter = "biome",
   },
 
@@ -132,10 +134,12 @@ local languages = {
   markdown = {
     filetypes = { "markdown", "markdown.mdx", "md" },
     treesitter = { "markdown", "markdown_inline" },
-    lsp = "marksman",
+    -- marksman: navigation/symbols; rumdl (trial): diagnostics + code actions.
+    -- conform (below) keeps owning formatting. If the rumdl LSP proves solid,
+    -- drop the formatter/linter entries and their nvim-lint stream override.
+    lsp = { "marksman", "rumdl" },
     linter = "rumdl",
     formatter = "rumdl",
-    mason = { formatter = "rumdl" },
   },
 
   latex = {
@@ -171,7 +175,7 @@ local languages = {
     treesitter = "rust",
     lsp = "rust_analyzer",
     formatter = "rustfmt",
-    mason = { lsp = "rust-analyzer", formatter = false },
+    mason = { formatter = false }, -- rustfmt ships with the rust toolchain
   },
 
   vim = {
@@ -183,7 +187,6 @@ local languages = {
     filetypes = { "sh", "bash", "zsh" },
     treesitter = "bash",
     lsp = "bashls",
-    mason = { lsp = "bash-language-server" },
     formatter = "shfmt",
     linter = "shellcheck",
     linter_enable = false,
@@ -211,7 +214,6 @@ local languages = {
     filetypes = { "json", "jsonc" },
     treesitter = "json",
     lsp = "jsonls",
-    mason = { lsp = "json-lsp" },
     formatter = "biome",
   },
 
@@ -219,7 +221,6 @@ local languages = {
     filetypes = { "yml", "yaml" },
     treesitter = "yaml",
     lsp = "yamlls",
-    mason = { lsp = "yaml-language-server" },
     formatter = "yamlfmt",
     linter = "yamllint",
   },
@@ -249,7 +250,7 @@ local languages = {
     filetypes = { "nix" },
     treesitter = "nix",
     lsp = "nil_ls",
-    mason = { lsp = "nil", formatter = false }, -- alejandra comes from nix (nix gcc can't link Mason cargo builds)
+    mason = { formatter = false }, -- alejandra comes from nix (nix gcc can't link Mason cargo builds)
     formatter = "alejandra",
   },
 

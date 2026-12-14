@@ -22,7 +22,8 @@ lua/
 ├── colorscheme/       # palette (chezmoi-templated)
 ├── helpers/           # shared utilities
 ├── lang-system/       # Language tool management
-│   ├── init.lua       # Entry point; :LanguageInstall etc.; sets up Mason, treesitter, LSP
+│   ├── init.lua       # Entry point; :LanguageInstall; Mason, treesitter, LSP, conform, lint wiring
+│   ├── health.lua     # :checkhealth lang-system audit
 │   ├── lsp_actions.lua
 │   └── plugin/init.lua
 └── plugins/           # lazy.nvim plugin specs
@@ -47,13 +48,14 @@ Declarative language configuration that centralizes:
 
 ### Key Commands
 
-| Command                   | Description                      |
-| ------------------------- | -------------------------------- |
-| `:LanguageInstall [name]` | Install tools for a language     |
-| `:LanguageInstallCurrent` | Install tools for current buffer |
-| `:LanguageList`           | List all defined languages       |
-| `:LanguageStatus`         | Show installation status         |
-| `:AutoFormatToggle`       | Toggle format-on-save            |
+| Command                    | Description                                                         |
+| -------------------------- | ------------------------------------------------------------------- |
+| `:LanguageInstall [name]`  | Install a language's Mason packages + parsers (bare opens a picker) |
+| `:AutoFormatToggle`        | Toggle format-on-save                                               |
+| `:checkhealth lang-system` | Audit declared tools vs installed reality                           |
+
+Opening a file whose tools aren't installed prompts once per session:
+"X is missing: ... — install now? / Not now".
 
 ### Adding Languages
 
@@ -61,12 +63,15 @@ Languages are defined in `lua/plugins/lang-system.lua` with schema:
 
 ```lua
 lang_name = {
-  filetypes = { "ext" },
-  treesitter = "parser",
-  lsp = { name = "server", mason = true },
-  formatter = { name = "tool", mason = true },
-  linter = { name = "tool", mason = true },
-  dap = { ... },
+  filetypes = { "ft" },
+  treesitter = "parser",          -- or list
+  lsp = "server",                 -- lspconfig name, or list; enabled unconditionally
+  formatter = "tool",             -- conform formatter
+  linter = "tool",                -- nvim-lint linter
+  mason = { lsp = false, formatter = false }, -- ownership booleans: false = external (brew/nix/cargo)
+  config = { ... },               -- extra vim.lsp.config
+  formatter_args / linter_args,   -- extra CLI arguments
+  lsp_enable / formatter_enable / linter_enable = false, -- defined but not wired
 }
 ```
 

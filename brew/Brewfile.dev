@@ -23,6 +23,9 @@ brew "stylua"
 brew "lua-language-server"
 brew "taplo"
 brew "tree-sitter"
+# nvim-treesitter (main branch) compiles parsers with the CLI; the
+# "tree-sitter" formula ships only the library
+brew "tree-sitter-cli"
 
 # misc
 brew "poppler"

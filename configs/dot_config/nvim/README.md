@@ -124,6 +124,9 @@ shown dimmed and won't run, so in non-LSP buffers it works as read-only
 capability info. Diagnostics pickers are always available.
 
 - `:LanguageInstall [lang]` installs a language's Mason packages + parsers (bare call opens a picker)
+- Opening a file whose tools aren't installed prompts once per session to install them
+- `:checkhealth lang-system` audits the table against installed reality (also reports
+  Mason-vs-system binary doubles — Mason's bin dir is appended to PATH, so system wins)
 - Treesitter: highlighting + indentation via `vim.treesitter.start` (main branch API)
 - Formatting: conform.nvim, format-on-save via `:AutoFormatToggle`/`<leader>uf`, `:Format` for manual
 - Linting: nvim-lint, on save/insert-leave
