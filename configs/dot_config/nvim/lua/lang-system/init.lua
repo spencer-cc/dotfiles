@@ -2,8 +2,7 @@
 ---
 --- Consumes the per-language toolchain table defined in
 --- lua/plugins/lang-system.lua and wires Mason, treesitter, LSP, conform
---- (formatters), and nvim-lint (linters). Also provides :LanguageInstall and
---- the install-on-first-encounter prompt.
+--- (formatters), and nvim-lint (linters). Also provides :LanguageInstall.
 
 local M = {
   languages = {},
@@ -15,7 +14,6 @@ function M.setup(opts)
   if vim.g.autoformat_enabled == nil then
     vim.g.autoformat_enabled = true
   end
-  M.setup_trigger()
 end
 
 ---- Tool resolution -------------------------------------------------------------
@@ -406,67 +404,6 @@ function M.setup_nvimlint()
     group = vim.api.nvim_create_augroup("nvim-lint", { clear = true }),
     callback = function()
       lint.try_lint()
-    end,
-  })
-end
-
----- Install-on-first-encounter --------------------------------------------------
-
-local dismissed = {} -- language name -> true (prompted this session)
-
-local function find_lang_for_ft(ft)
-  for name, lang in pairs(M.languages) do
-    if lang.filetypes and vim.tbl_contains(lang.filetypes, ft) then
-      return name
-    end
-  end
-end
-
---- Re-run FileType handlers for the buffer once installs complete (Mason and
---- treesitter installs are async); gives up after ~30s and refires anyway.
-function M.refire_when_installed(name, bufnr, attempts)
-  attempts = attempts or 60
-  vim.defer_fn(function()
-    if not vim.api.nvim_buf_is_valid(bufnr) then
-      return
-    end
-    if attempts <= 0 or #M.missing_tools(name) == 0 then
-      vim.api.nvim_exec_autocmds("FileType", { buffer = bufnr })
-      return
-    end
-    M.refire_when_installed(name, bufnr, attempts - 1)
-  end, 500)
-end
-
-function M.setup_trigger()
-  vim.api.nvim_create_autocmd("FileType", {
-    group = vim.api.nvim_create_augroup("LangInstallTrigger", { clear = true }),
-    desc = "Prompt to install missing language tools on first encounter",
-    callback = function(args)
-      -- never prompt in headless/scripted sessions or non-file buffers
-      if #vim.api.nvim_list_uis() == 0 or vim.bo[args.buf].buftype ~= "" then
-        return
-      end
-      local name = find_lang_for_ft(args.match)
-      if not name or dismissed[name] then
-        return
-      end
-      local missing = M.missing_tools(name)
-      if #missing == 0 then
-        return
-      end
-      dismissed[name] = true -- one prompt per language per session
-      vim.ui.select({ "Install now", "Not now" }, {
-        prompt = ("%s is missing: %s"):format(name, table.concat(missing, ", ")),
-        format_item = function(item)
-          return item
-        end,
-      }, function(choice)
-        if choice == "Install now" then
-          M.install(name)
-          M.refire_when_installed(name, args.buf)
-        end
-      end)
     end,
   })
 end
