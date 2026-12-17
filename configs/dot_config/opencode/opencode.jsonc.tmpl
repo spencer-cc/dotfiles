@@ -1,5 +1,5 @@
 {{- define "readonlyShell" }}
-    // --- shared read-only shell allowlist (global + explorer/librarian/documenter/oracle) ---
+    // --- shared read-only shell allowlist (global + explorer/librarian/oracle) ---
     // text inspection and output
     { "action": "shell", "resource": "cat *", "effect": "allow" },
     { "action": "shell", "resource": "head *", "effect": "allow" },
@@ -227,6 +227,32 @@
             { "id": "max", "settings": { "reasoningEffort": "max" } },
           ],
         },
+        "hf:deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+          "name": "DeepSeek V4.1 Flash",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+          },
+          "limit": {
+            "context": 524288,
+            "output": 65536,
+          },
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache": {
+              "read": 0,
+              "write": 0,
+            },
+          },
+          "variants": [
+            { "id": "low", "settings": { "reasoningEffort": "low" } },
+            { "id": "high", "settings": { "reasoningEffort": "high" } },
+            { "id": "xhigh", "settings": { "reasoningEffort": "xhigh" } },
+            { "id": "max", "settings": { "reasoningEffort": "max" } },
+          ],
+        },
         "hf:moonshotai/Kimi-K3.1-Pro": {
           "name": "Kimi K3.1 Pro",
           "capabilities": {
@@ -313,7 +339,7 @@
     "plan": {
       "mode": "primary",
       "color": "#f59a64",
-      "model": "synthetic/hf:zai-org/GLM-5.3-Flash#max",
+      "model": "synthetic/hf:deepseek-ai/DeepSeek-V4.1-Flash-1214#high",
       "permissions": [
         { "action": "read", "resource": "*", "effect": "allow" },
         { "action": "read", "resource": "*.priv", "effect": "deny" },
@@ -347,7 +373,7 @@
     "build": {
       "mode": "primary",
       "color": "#67c0ea",
-      "model": "synthetic/hf:zai-org/GLM-5.3-Flash#max",
+      "model": "synthetic/hf:deepseek-ai/DeepSeek-V4.1-Flash-1214#high",
       "permissions": [
         { "action": "read", "resource": "*", "effect": "allow" },
         { "action": "read", "resource": "*.priv", "effect": "deny" },
@@ -430,33 +456,6 @@
         { "action": "shell", "resource": "*", "effect": "deny" },
         {{ template "readonlyShell" . }}
         // --- tools ---
-        { "action": "read", "resource": "*", "effect": "allow" },
-        { "action": "read", "resource": "*.priv", "effect": "deny" },
-        { "action": "edit", "resource": "*", "effect": "allow" },
-        { "action": "grep", "resource": "*", "effect": "allow" },
-        { "action": "glob", "resource": "*", "effect": "allow" },
-        { "action": "list", "resource": "*", "effect": "allow" },
-      ],
-    },
-    "fixer": {
-      "mode": "subagent",
-      "model": "synthetic/hf:zai-org/GLM-5.3-Flash#low",
-      "steps": 25,
-      "hidden": true,
-      "permissions": [
-        { "action": "shell", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "just *", "effect": "allow" },
-        { "action": "shell", "resource": "make *", "effect": "allow" },
-        { "action": "shell", "resource": "npm run *", "effect": "allow" },
-        { "action": "shell", "resource": "bun test *", "effect": "allow" },
-        { "action": "shell", "resource": "bun run *", "effect": "allow" },
-        { "action": "shell", "resource": "pytest *", "effect": "allow" },
-        { "action": "shell", "resource": "cargo test *", "effect": "allow" },
-        { "action": "shell", "resource": "cargo check *", "effect": "allow" },
-        { "action": "shell", "resource": "go test *", "effect": "allow" },
-        { "action": "shell", "resource": "go vet *", "effect": "allow" },
-        { "action": "shell", "resource": "git diff *", "effect": "allow" },
-        { "action": "shell", "resource": "git status", "effect": "allow" },
         { "action": "read", "resource": "*", "effect": "allow" },
         { "action": "read", "resource": "*.priv", "effect": "deny" },
         { "action": "edit", "resource": "*", "effect": "allow" },

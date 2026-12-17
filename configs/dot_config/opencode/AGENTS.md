@@ -41,15 +41,12 @@ Use the `webfetch` tool first, only fall back to `curl` when precision is needed
 
 Delegate without ceremony. Invoke the specialist, review the result, decide next steps.
 
-| Agent        | Use for                                                 |
-| ------------ | ------------------------------------------------------- |
-| `explorer`   | Codebase search, file discovery, structure mapping      |
-| `librarian`  | Docs, API references, changelogs, web research          |
-| `oracle`     | Deep reasoning on hard, well-scoped problems (one-shot) |
-| `fixer`      | Scoped implementation given FILES/PATTERN/VALIDATE spec |
-| `documenter` | Inline docs, docstring fixes, redundant-comment cleanup |
+| Agent       | Use for                                                 |
+| ----------- | ------------------------------------------------------- |
+| `explorer`  | Codebase search, file discovery, structure mapping      |
+| `librarian` | Docs, API references, changelogs, web research          |
+| `oracle`    | Deep reasoning on hard, well-scoped problems (one-shot) |
 
-- **Build:** `fixer` and `documenter` are hidden from the subagent catalog — call them by explicit ID; they work even though unlisted.
 - Built-in `general` and `explore` exist as fallbacks. Prefer the specialists above.
 - Tell subagents _paths and context_, not file contents. They run with fresh context and report back as background results; launch independent work in parallel, resume an existing one via its returned `sessionID`.
 - Single lookups (webfetch, quick search): do them yourself. Broad exploration or multi-query research: delegate. Avoid rabbit holes.
@@ -93,10 +90,13 @@ Choose the right location based on persistence and scope:
 **`.shared/`** — project-scoped reference files, optional convention
 
 - Path: `<project-root>/.shared/` (untracked directory, not guaranteed to exist — check with `ls .shared/` before writing; skip if absent)
+
 - Add a header block inside the file with timestamp and branch — e.g.:
-  ```
+
+  ```text
   <!-- 2026-06-30 | branch: main -->
   ```
+
 - Clean up files you created at the end of the session or task
 
 **`/tmp/.opencode/`** — ephemeral scratch space
